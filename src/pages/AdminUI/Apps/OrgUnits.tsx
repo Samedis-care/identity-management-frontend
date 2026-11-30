@@ -126,11 +126,16 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
     [path],
     true,
   );
-  const model = useOrganizationModel(
-    current,
-    true,
-    parentRecord ? parentRecord.insertable_child_types : null,
+  const modelParams = useMemo(
+    () => ({
+      parentId: current,
+      treeView: true,
+      possibleTypes: parentRecord ? parentRecord.insertable_child_types : null,
+      newUnitParentId: current === "new" ? parent : null,
+    }),
+    [current, parentRecord, parent],
   );
+  const model = useOrganizationModel(modelParams);
   const openUnit = useCallback(
     (id: string) => navigate(`${pathname}/${id}`),
     [navigate, pathname],
@@ -196,7 +201,6 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
         <Form
           id={currentRecord ? (currentRecord.id ?? null) : null}
           model={model}
-          initialRecord={parent ? { parent_id: parent } : undefined}
           errorComponent={DefaultErrorComponent}
           renderConditionally
           onSubmit={(data) => {

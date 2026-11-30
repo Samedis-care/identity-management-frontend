@@ -39,6 +39,11 @@ export interface OrganizationModelParams {
   treeView?: boolean;
   possibleTypes?: string[] | undefined | null;
   tenantId?: string | null;
+  /**
+   * The parent of a new unit, as a default value: in a Form's initialRecord, a create form would
+   * count it as a change the user made.
+   */
+  newUnitParentId?: string | null;
 }
 
 export const OrganizationModel = (params: OrganizationModelParams) =>
@@ -56,6 +61,7 @@ export const OrganizationModel = (params: OrganizationModelParams) =>
         getLabel: () => params.t("actors:fields.parent_id"),
         customData: null,
         visibility: BackendVisibility,
+        getDefaultValue: () => params.newUnitParentId ?? undefined,
       },
       insertable_child_types: {
         type: new ModelDataTypeStringArrayBackendRenderer(),
@@ -178,15 +184,25 @@ export const OrganizationModel = (params: OrganizationModelParams) =>
           : `v1/apps/${params.appId}/organizations`,
       },
     ),
-    { app: params.appId, parent: params.parentId, tenant: params.tenantId },
+    {
+      app: params.appId,
+      parent: params.parentId,
+      tenant: params.tenantId,
+      newUnitParent: params.newUnitParentId,
+    },
   );
 
 export type OrganizationModelType = ReturnType<typeof OrganizationModel>;
 
+type UseOrganizationModelParams = Omit<
+  OrganizationModelParams,
+  "t" | "appId" | "supportedLanguages" | "tenantId"
+>;
+
+const NO_PARAMS: UseOrganizationModelParams = {};
+
 export const useOrganizationModel = (
-  parent?: string | null | undefined,
-  treeView: boolean = false,
-  possibleTypes?: string[] | undefined | null,
+  params: UseOrganizationModelParams = NO_PARAMS,
 ) => {
   const app = useApp();
   const { tenant } = useParams();
@@ -195,14 +211,12 @@ export const useOrganizationModel = (
   return useMemo(
     () =>
       OrganizationModel({
+        ...params,
         t,
         appId: app,
         supportedLanguages,
-        parentId: parent,
-        treeView,
-        possibleTypes,
         tenantId: tenant,
       }),
-    [t, app, supportedLanguages, parent, treeView, possibleTypes, tenant],
+    [params, t, app, supportedLanguages, tenant],
   );
 };
