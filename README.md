@@ -38,6 +38,7 @@ The image intentionally ships **without a Content-Security-Policy, HSTS, or TLS*
 
 1. Install the dependencies by running `pnpm install --frozen-lockfile` (or `pnpm install` if the lockfile is outdated).
 2. To build the app for production use run `pnpm run build`. For an example nginx configuration to serve the files see `deploy/nginx.conf`. To run the development server instead run `pnpm start`.
+3. To run the unit tests (Vitest, `src/**/*.test.ts(x)`) run `pnpm test`, or `pnpm test <file>` for one file.
 
 ## Deployment
 
