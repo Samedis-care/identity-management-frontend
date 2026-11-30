@@ -288,21 +288,18 @@ export const getTheme = (preferDark: boolean): ThemeOptions => {
       CcMenuItemMaterial: {
         styleOverrides: {
           root: {
-            borderLeft: "3px solid transparent",
             paddingTop: 10,
             paddingBottom: 10,
             color: palette.text.secondary,
             "& .MuiListItemIcon-root": { minWidth: 40, color: "inherit" },
             "& .MuiListItemText-primary": { fontSize: "0.875rem" },
             "&.Mui-selected, &.Mui-selected:hover": {
-              borderLeftColor: palette.brand.accent,
               backgroundColor: palette.brand.accentSoft,
               color:
                 palette.mode === "dark"
                   ? palette.text.primary
                   : palette.secondary.main,
             },
-            "&.Mui-selected .MuiListItemText-primary": { fontWeight: 500 },
           },
         },
       },

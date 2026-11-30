@@ -83,15 +83,11 @@ const useMenu = (): IRoutedMenuItemDefinition[] => {
 };
 
 // PortalLayout header: navy AppBar from the theme, plus the blue-turquoise line
-// and a hamburger button in the top bar's text color
 const SidePortal = styled(PortalLayout)(({ theme }) => ({
   height: "100vh",
   "& .MuiAppBar-root": {
     borderBottom: "3px solid",
     borderImage: `${theme.palette.brand.topLine} 1`,
-  },
-  "& .MuiAppBar-root .MuiToolbar-root > button:first-of-type": {
-    color: theme.palette.brand.topText,
   },
 }));
 
