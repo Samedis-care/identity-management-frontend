@@ -34,15 +34,40 @@ export interface DocumentViewerProps {
   dialogMode?: boolean;
 }
 
+// dialogMode: in a FlexFormDialog, which passes on the height it has. Every
+// level down to the document pane shrinks (minHeight: 0), so the pane scrolls
+// and the progress bar below it stays in view
 const RootContainer = styled(Container)({
   paddingTop: 8,
+  "&.dialogMode": {
+    display: "flex",
+    flexDirection: "column",
+    minHeight: 0,
+  },
+});
+
+const Layout = styled(Grid)({
+  "&.dialogMode": {
+    minHeight: 0,
+  },
+});
+
+const DocumentCell = styled(Grid)({
+  "&.dialogMode": {
+    display: "flex",
+    flexDirection: "column",
+    // from the document's height, not from 0: in a dialog as high as its
+    // content the pane would get no height
+    flexBasis: "auto",
+    minHeight: 0,
+  },
 });
 
 const ContentContainer = styled(Paper)({
   overflow: "auto",
   maxHeight: "calc(100vh - 64px - 16px)", // 100 vh - toolbar height - padding
   "&.dialogMode": {
-    maxHeight: "calc(100vh - 16px - 80px)", // 100 vh - padding - 80px (dialog)
+    maxHeight: "none",
   },
 });
 
@@ -119,20 +144,26 @@ const DocumentViewer = (props: DocumentViewerProps) => {
 
   const hasToScroll = !contentData.acceptance_given && !scrolledToEnd;
 
+  const modeClass = dialogMode ? "dialogMode" : undefined;
+
   return (
-    <RootContainer>
-      <Grid container sx={{ flexDirection: "column", flexWrap: "nowrap" }}>
-        <Grid size="grow">
+    <RootContainer className={modeClass}>
+      <Layout
+        container
+        sx={{ flexDirection: "column", flexWrap: "nowrap" }}
+        className={modeClass}
+      >
+        <DocumentCell size="grow" className={modeClass}>
           <ContentContainer
             onScroll={contentScroll}
             ref={scrollRef}
-            className={dialogMode ? "dialogMode" : undefined}
+            className={modeClass}
           >
             <Box sx={{ p: 2 }}>
               <article dangerouslySetInnerHTML={{ __html: markdown }} />
             </Box>
           </ContentContainer>
-        </Grid>
+        </DocumentCell>
         <Grid>
           <LinearProgress
             variant={"determinate"}
@@ -173,7 +204,7 @@ const DocumentViewer = (props: DocumentViewerProps) => {
             </Toolbar>
           </Grid>
         )}
-      </Grid>
+      </Layout>
     </RootContainer>
   );
 };

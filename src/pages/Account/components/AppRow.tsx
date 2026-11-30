@@ -7,12 +7,12 @@ import {
 } from "@mui/icons-material";
 import {
   ActionButton,
-  FullFormDialog,
   ModelDataStore,
   useDialogContext,
 } from "components-care";
 import { useTranslation } from "react-i18next";
 import BackendHttpClient from "../../../components-care/connectors/BackendHttpClient";
+import FlexFormDialog from "../../../components/FlexFormDialog";
 import DocumentViewer from "../../Standalone/DocumentViewer";
 import ConfirmByEmailDialog from "../dialogs/ConfirmByEmailDialog";
 import DocumentPickerDialog from "../dialogs/DocumentPickerDialog";
@@ -57,7 +57,7 @@ const AppRow = (props: AppRowProps) => {
   const openDocument = useCallback(
     (name: string) => {
       const close = pushDialog(
-        <FullFormDialog
+        <FlexFormDialog
           aria-label={t("apps.documents." + name, { defaultValue: name })}
         >
           <DocumentViewer
@@ -68,7 +68,7 @@ const AppRow = (props: AppRowProps) => {
             queryParams={{}}
             dialogMode
           />
-        </FullFormDialog>,
+        </FlexFormDialog>,
       );
     },
     [app.name, pushDialog, t],

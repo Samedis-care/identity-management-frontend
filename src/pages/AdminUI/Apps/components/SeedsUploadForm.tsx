@@ -10,7 +10,8 @@ const SeedsUploadForm = (
 ) => {
   return (
     <EditOnlyFormPage {...props} customProps={undefined}>
-      <Box sx={{ p: 2 }}>
+      {/* no top padding: the dialog content has one */}
+      <Box sx={{ px: 2, pb: 2 }}>
         <Grid container spacing={2}>
           {["import_roles", "import_candos"].map((field) => (
             <Grid key={field} size={12}>

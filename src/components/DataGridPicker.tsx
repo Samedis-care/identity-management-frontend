@@ -2,7 +2,6 @@ import React, { useCallback, useState } from "react";
 import {
   BackendDataGrid,
   DataGridNoPersist,
-  FullFormDialog as FormDialog,
   ModelUnknown,
 } from "components-care";
 import { BackendDataGridProps } from "components-care/dist/backend-components/DataGrid";
@@ -10,6 +9,7 @@ import { Box, Button, styled, Tooltip } from "@mui/material";
 import { KeyboardArrowRight as OpenIcon } from "@mui/icons-material";
 import { IDataGridContentSelectRowViewProps } from "components-care/dist/standalone/DataGrid/Content/SelectRowView";
 import { useTranslation } from "react-i18next";
+import FlexFormDialog from "./FlexFormDialog";
 
 const StyledOpenIcon = styled(OpenIcon)(({ theme }) => ({
   cursor: "pointer",
@@ -18,12 +18,18 @@ const StyledOpenIcon = styled(OpenIcon)(({ theme }) => ({
   },
 }));
 
+// 80vh where the screen has room for it; else as high as the dialog can be,
+// the grid takes what the Add button leaves
 const Root = styled("div")({
   height: "80vh",
+  minHeight: 0,
+  display: "flex",
+  flexDirection: "column",
 });
 
 const GridContainer = styled("div")({
-  height: "calc(80vh - 64px)",
+  flex: "1 1 0",
+  minHeight: 0,
 });
 
 export type DataGridPickerProps<M extends ModelUnknown> = Omit<
@@ -71,7 +77,7 @@ const DataGridPicker = <M extends ModelUnknown>(
   }, [onSelect, selected, onClose]);
 
   return (
-    <FormDialog onClose={onClose} aria-label={ariaLabel}>
+    <FlexFormDialog onClose={onClose} aria-label={ariaLabel}>
       <Root>
         <DataGridNoPersist>
           {multiple ? (
@@ -91,31 +97,33 @@ const DataGridPicker = <M extends ModelUnknown>(
               </Box>
             </>
           ) : (
-            <BackendDataGrid
-              {...gridProps}
-              disableSelection
-              disableFooter
-              disableExport
-              customSelectionControl={(
-                props: IDataGridContentSelectRowViewProps,
-              ) => {
-                return (
-                  <Tooltip title={t("data-grid.pick") ?? ""}>
-                    <StyledOpenIcon
-                      aria-label={t("data-grid.pick")}
-                      onClick={() => {
-                        onSelect(props.id);
-                        onClose();
-                      }}
-                    />
-                  </Tooltip>
-                );
-              }}
-            />
+            <GridContainer>
+              <BackendDataGrid
+                {...gridProps}
+                disableSelection
+                disableFooter
+                disableExport
+                customSelectionControl={(
+                  props: IDataGridContentSelectRowViewProps,
+                ) => {
+                  return (
+                    <Tooltip title={t("data-grid.pick") ?? ""}>
+                      <StyledOpenIcon
+                        aria-label={t("data-grid.pick")}
+                        onClick={() => {
+                          onSelect(props.id);
+                          onClose();
+                        }}
+                      />
+                    </Tooltip>
+                  );
+                }}
+              />
+            </GridContainer>
           )}
         </DataGridNoPersist>
       </Root>
-    </FormDialog>
+    </FlexFormDialog>
   );
 };
 
