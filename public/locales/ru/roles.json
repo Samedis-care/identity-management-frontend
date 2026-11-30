@@ -10,7 +10,8 @@
     "tabs": {
       "main": "Главный",
       "functions": "Разрешения",
-      "actors": "Актеры"
+      "actors": "Актеры",
+      "label": "Сведения о роли"
     }
   },
   "relationships": {

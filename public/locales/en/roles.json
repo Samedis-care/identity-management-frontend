@@ -10,7 +10,8 @@
     "tabs": {
       "main": "Main",
       "functions": "Permissions",
-      "actors": "Actors"
+      "actors": "Actors",
+      "label": "Role details"
     }
   },
   "relationships": {

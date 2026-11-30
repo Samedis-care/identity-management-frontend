@@ -10,7 +10,8 @@
   "form": {
     "tabs": {
       "main": "Main",
-      "roles": "Roles"
+      "roles": "Roles",
+      "label": "Function details"
     }
   },
   "save-roles": "Save before you can assign roles",

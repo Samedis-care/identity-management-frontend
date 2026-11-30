@@ -36,7 +36,8 @@
       "tenants": "Арендаторы",
       "actors": "Актеры",
       "roles": "Роли",
-      "permissions": "Разрешения"
+      "permissions": "Разрешения",
+      "label": "Сведения о пользователе"
     },
     "dialogs": {
       "reset_pwd": {

@@ -10,7 +10,8 @@
     "tabs": {
       "main": "Hauptseite",
       "functions": "Berechtigungen",
-      "actors": "Akteure"
+      "actors": "Akteure",
+      "label": "Rollendetails"
     }
   },
   "relationships": {

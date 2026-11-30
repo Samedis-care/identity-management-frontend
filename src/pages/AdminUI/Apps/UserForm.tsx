@@ -118,7 +118,7 @@ const UserForm = (props: PageProps<UserModelType, CrudFormProps>) => {
   return (
     <DefaultFormPage {...props}>
       <AppBar position={"static"}>
-        <RoutedTabs>
+        <RoutedTabs aria-label={t("form.tabs.label")}>
           <FormTab
             value={""}
             label={t("form.tabs.main")}

@@ -36,7 +36,8 @@
       "tenants": "Accounts ",
       "actors": "Acteurs",
       "roles": "Rollen",
-      "permissions": "Rechten"
+      "permissions": "Rechten",
+      "label": "Gebruikersdetails"
     },
     "dialogs": {
       "reset_pwd": {

@@ -10,7 +10,8 @@
     "tabs": {
       "main": "Hoofd",
       "functions": "Rechten",
-      "actors": "Acteurs"
+      "actors": "Acteurs",
+      "label": "Roldetails"
     }
   },
   "relationships": {

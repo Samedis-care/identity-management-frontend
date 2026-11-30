@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import { Paper, styled } from "@mui/material";
-import { AdminTitleContext } from "../../AdminUI/AdminTitle";
+import {
+  AdminTitleContext,
+  AdminTitleContextType,
+} from "../../AdminUI/AdminTitle";
 import { ImFormPageLayoutClassName } from "../../../components-care/ImFormPageLayout";
 import { ImCrudFormClassName } from "../../../components-care/ImCrud";
 import { PageTitle } from "./AccountPage";
@@ -69,10 +72,15 @@ const FramePaper = styled(Paper)(({ theme }) => ({
 const AdminFrame = (props: AdminFrameProps) => {
   // a page may replace the menu title, e.g. by the name of its record
   const [titleOverride, setTitleOverride] = useState<string | null>(null);
+  const headingId = useId();
+  const titleContext = useMemo(
+    (): AdminTitleContextType => ({ setTitle: setTitleOverride, headingId }),
+    [headingId],
+  );
   return (
-    <AdminTitleContext.Provider value={setTitleOverride}>
+    <AdminTitleContext.Provider value={titleContext}>
       <Root>
-        <PageTitle>{titleOverride ?? props.title}</PageTitle>
+        <PageTitle id={headingId}>{titleOverride ?? props.title}</PageTitle>
         <Body className={FRAME_BODY}>
           <FramePaper className={FRAME_PAPER} elevation={0}>
             {props.children}

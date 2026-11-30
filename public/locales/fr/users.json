@@ -36,7 +36,8 @@
       "tenants": "Locataires",
       "actors": "Acteurs",
       "roles": "Les rôles",
-      "permissions": "Autorisations"
+      "permissions": "Autorisations",
+      "label": "Détails de l'utilisateur"
     },
     "dialogs": {
       "reset_pwd": {

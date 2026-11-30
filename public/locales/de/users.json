@@ -36,7 +36,8 @@
       "tenants": "Mandanten",
       "actors": "Akteure",
       "roles": "Rollen",
-      "permissions": "Berechtigungen"
+      "permissions": "Berechtigungen",
+      "label": "Benutzerdetails"
     },
     "dialogs": {
       "reset_pwd": {

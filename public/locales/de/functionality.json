@@ -10,7 +10,8 @@
   "form": {
     "tabs": {
       "main": "Hauptseite",
-      "roles": "Rollen"
+      "roles": "Rollen",
+      "label": "Funktionsdetails"
     }
   },
   "save-roles": "Speichern, bevor Rollen zugewiesen werden können",

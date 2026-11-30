@@ -10,7 +10,8 @@
   "form": {
     "tabs": {
       "main": "Hoofd",
-      "roles": "Rollen"
+      "roles": "Rollen",
+      "label": "Functiedetails"
     }
   },
   "save-roles": "Sla op voordat je rollen kunt toewijzen",

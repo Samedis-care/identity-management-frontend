@@ -63,7 +63,8 @@ const TenantPage = () => {
   const tenantModel = useTenantModel(app);
   const { data } = useModelGet(tenantModel, isNew ? null : tenant);
   const tenantName = data ? data[0].short_name : null;
-  useAdminTitle(isNew ? null : tenantName);
+  // the heading above the tab bar, the tenant's name, names the bar
+  const headingId = useAdminTitle(isNew ? null : tenantName);
 
   const canUsers = hasPermission(perms, "users.reader");
   const canOus = hasPermission(perms, "actors.reader");
@@ -97,7 +98,7 @@ const TenantPage = () => {
     <Root>
       {tabsShown && (
         <AppBar position={"static"}>
-          <RoutedTabs>
+          <RoutedTabs aria-labelledby={headingId}>
             <Tab value={""} label={t("admin.tenant")} />
             {canUsers && <Tab value={"users"} label={t("admin.users")} />}
             {canOus && <Tab value={"ous"} label={t("admin.org-units")} />}

@@ -10,7 +10,8 @@
   "form": {
     "tabs": {
       "main": "Principal",
-      "roles": "Les rôles"
+      "roles": "Les rôles",
+      "label": "Détails de la fonction"
     }
   },
   "save-roles": "Enregistrez avant de pouvoir attribuer des rôles",
