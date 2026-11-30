@@ -23,18 +23,27 @@ import {
   CenteredTypography,
   deepAssign,
   Loader,
+  ModelDataTypeColorRendererCC,
   showErrorDialog,
   useDialogContext,
   useLocation,
   useNavigate,
   useParams,
 } from "components-care";
-import type { PaletteColor, PaletteColorOptions } from "@mui/material/styles";
+import type {
+  PaletteColor,
+  PaletteColorOptions,
+  SimplePaletteColorOptions,
+} from "@mui/material/styles";
 import { Account } from "../../../utils/AccountManager";
 import { getTheme } from "../../../theme";
 import { useQuery } from "@tanstack/react-query";
 import BackendHttpClient from "../../../components-care/connectors/BackendHttpClient";
-import { AppInfo, AppInfoResponse } from "../../../api/ident-services/AppInfo";
+import {
+  AppInfo,
+  AppInfoResponse,
+  AppThemeColor,
+} from "../../../api/ident-services/AppInfo";
 import AuthMode from "components-care/dist/backend-integration/Connector/AuthMode";
 import { ContentDataResponse } from "../../../api/ident-services/Content";
 import { Trans, useTranslation } from "react-i18next";
@@ -63,6 +72,35 @@ declare module "@mui/material/Button" {
     actionButton: true;
   }
 }
+
+// the check the app form runs on these colors
+const colorType = new ModelDataTypeColorRendererCC();
+
+/**
+ * Whether a color of an app's theme is one MUI's palette reads
+ * @param color The stored color
+ * @returns false for none ("", null) and for text that is no color (`zzz`,
+ * `red`, `#zzz`): MUI's palette can't read those
+ */
+const isColor = (color: string | null | undefined): color is string =>
+  !!color && colorType.validate(color) === null;
+
+/**
+ * An app's palette color for its login pages
+ * @param color The stored color
+ * @returns main and the shades that are colors (MUI computes the others from
+ * main); undefined if main is no color, then IM's color stays
+ */
+const getPaletteColor = (
+  color: AppThemeColor | undefined,
+): SimplePaletteColorOptions | undefined => {
+  if (!isColor(color?.main)) return undefined;
+  return {
+    main: color.main,
+    ...(isColor(color.light) && { light: color.light }),
+    ...(isColor(color.dark) && { dark: color.dark }),
+  };
+};
 
 export interface AuthPageLayoutProps {
   children: NonNullable<React.ReactNode>;
@@ -402,24 +440,37 @@ const AuthPageLayout = (props: AuthPageLayoutProps) => {
     );
   if (!data) return <Loader />;
 
-  const { components_care: componentsCare, ...palette } =
-    data.data.attributes.config.theme;
-
+  // The app's look over IM's. IM saves a color as it was given, so one that
+  // is missing or no color is left out and IM's stays, as does IM's mode for
+  // one other than light or dark: MUI can't build a theme from them.
+  const appTheme = data.data.attributes.config.theme;
+  const primary = getPaletteColor(appTheme.primary);
+  const secondary = getPaletteColor(appTheme.secondary);
+  const backgroundColor = appTheme.background?.default;
   // A palette color, not a fill: the ActionButtons take text and hover from it
   // too, and components-care keeps both readable.
   const actionButtonColor =
-    componentsCare?.ui_kit?.action_button?.background_color;
+    appTheme.components_care?.ui_kit?.action_button?.background_color;
+  const hasActionButtonColor = isColor(actionButtonColor);
   const inner = {
     palette: {
-      ...palette,
-      ...(actionButtonColor && {
+      ...((appTheme.mode === "light" || appTheme.mode === "dark") && {
+        mode: appTheme.mode,
+      }),
+      ...(primary && { primary }),
+      ...(secondary && { secondary }),
+      background: {
+        ...(isColor(backgroundColor) && { default: backgroundColor }),
+        advanced: appTheme.background?.advanced,
+      },
+      ...(hasActionButtonColor && {
         actionButton: theme.palette.augmentColor({
           color: { main: actionButtonColor },
           name: "actionButton",
         }),
       }),
     },
-    ...(actionButtonColor && {
+    ...(hasActionButtonColor && {
       components: {
         CcActionButton: { defaultProps: { color: "actionButton" } },
       },

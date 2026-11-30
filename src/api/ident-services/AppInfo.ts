@@ -1,6 +1,12 @@
 import { DataResponse } from "./Common";
 import { Image } from "./models/Image";
-import { ThemeOptions } from "@mui/material";
+
+/** A palette color of an app's login theme, as IM stores it */
+export interface AppThemeColor {
+  main?: string | null;
+  light?: string | null;
+  dark?: string | null;
+}
 
 export interface AppInfo {
   id: string;
@@ -17,14 +23,27 @@ export interface AppInfo {
       from: string;
       reply_to: string;
     };
-    theme: Partial<ThemeOptions["palette"]> & {
+    /**
+     * The look of the app's login pages. IM checks none of it: a color can be
+     * left out, null, "" or text that is no color.
+     */
+    theme: {
+      primary?: AppThemeColor;
+      secondary?: AppThemeColor;
+      background?: {
+        default?: string | null;
+        /** CSS background, e.g. a gradient, used instead of default */
+        advanced?: string | null;
+      };
       components_care?: {
         ui_kit?: {
           action_button?: {
-            background_color?: string;
+            background_color?: string | null;
           };
         };
       };
+      /** "light" or "dark" */
+      mode?: string | null;
     };
   };
   contents: {
