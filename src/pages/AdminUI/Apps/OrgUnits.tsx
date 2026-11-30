@@ -237,7 +237,7 @@ const OrgUnits = () => {
         status={"info"}
         heading={t("template-info-heading")}
         message={t("template-info")}
-        expanded
+        alwaysExpanded
       />
     ),
   });

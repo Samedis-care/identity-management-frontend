@@ -104,7 +104,7 @@ const DevicesSection = () => {
                 <li>{t("devices.history.text")}</li>
               </InfoList>
             }
-            expanded
+            alwaysExpanded
           />
         </Grid>
         <SectionCell md={12}>

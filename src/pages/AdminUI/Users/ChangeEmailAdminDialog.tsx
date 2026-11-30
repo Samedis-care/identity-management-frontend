@@ -87,7 +87,7 @@ const ChangeEmailAdminDialog = (props: ChangeEmailAdminDialogProps) => {
           status={"warning"}
           heading={t("form.dialogs.change_email.info-heading")}
           message={t("form.dialogs.change_email.info", { EMAIL: currentEmail })}
-          expanded
+          alwaysExpanded
         />
       </DialogRow>
       <DialogRow>

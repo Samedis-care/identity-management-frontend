@@ -137,7 +137,7 @@ const EnrollTotpDialog = (props: EnrollTotpDialogProps) => {
             status={"success"}
             heading={t("dialogs.enroll.codes-heading")}
             message={t("dialogs.enroll.codes-text")}
-            expanded
+            alwaysExpanded
           />
         </DialogRow>
         <DialogRow>

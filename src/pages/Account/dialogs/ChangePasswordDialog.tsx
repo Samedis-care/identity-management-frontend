@@ -113,7 +113,7 @@ const ChangePasswordDialog = () => {
           status={"info"}
           heading={t("dialogs.password.info-heading")}
           message={t("dialogs.password.info")}
-          expanded
+          alwaysExpanded
         />
       </DialogRow>
       <DialogError message={error?.message} />

@@ -151,7 +151,7 @@ const ProfileForm = (props: PageProps<ProfileModelType, undefined>) => {
                     EMAIL: unconfirmedEmail,
                   })}
                   message={t("profile.email.login-pending-text")}
-                  expanded
+                  alwaysExpanded
                 />
               )}
               {recoveryEmail ? (
@@ -177,7 +177,7 @@ const ProfileForm = (props: PageProps<ProfileModelType, undefined>) => {
                     EMAIL: unconfirmedRecovery,
                   })}
                   message={t("profile.email.recovery-pending-text")}
-                  expanded
+                  alwaysExpanded
                 />
               )}
               <SectionButtons>

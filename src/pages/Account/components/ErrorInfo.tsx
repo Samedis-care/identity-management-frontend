@@ -6,15 +6,20 @@ export interface ErrorInfoProps {
   message: string;
 }
 
-/** error message in an expanded red InfoBox */
+/**
+ * error message in an open red InfoBox, announced by screen readers when it
+ * appears (role alert): the focus stays where the user was, e.g. on a submit
+ * button
+ */
 const ErrorInfo = (props: ErrorInfoProps) => {
   const { t } = useTranslation("account");
   return (
     <InfoBox
+      role={"alert"}
       status={"error"}
       heading={t("common.error")}
       message={props.message}
-      expanded
+      alwaysExpanded
     />
   );
 };

@@ -69,7 +69,7 @@ const ConfirmByEmailDialog = (props: ConfirmByEmailDialogProps) => {
           status={"error"}
           heading={props.heading}
           message={props.text}
-          expanded
+          alwaysExpanded
         />
       </DialogRow>
       <DialogRow>

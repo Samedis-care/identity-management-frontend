@@ -82,7 +82,7 @@ const SecuritySection = () => {
         <InfoBox
           status={active === SAFEGUARDS ? "success" : "warning"}
           heading={t("security.status.heading", { COUNT: active })}
-          expanded
+          alwaysExpanded
           message={
             <StatusList>
               <StatusLine ok>{t("security.status.password")}</StatusLine>
