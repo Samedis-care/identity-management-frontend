@@ -52,7 +52,7 @@ const DevicesSection = () => {
       const message = ccT(
         "backend-components.data-grid.delete.confirm-dialog." +
           (invert ? "messageInverted" : "message"),
-        { NUM: ids.length },
+        { count: ids.length },
       );
       await showConfirmDialog(pushDialog, {
         title: ccT("backend-components.data-grid.delete.confirm-dialog.title"),
