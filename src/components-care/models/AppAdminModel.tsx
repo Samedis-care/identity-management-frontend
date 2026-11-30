@@ -495,9 +495,12 @@ export const AppAdminModel = (
         customData: null,
         visibility: {
           overview: ModelVisibilityDisabled,
-          create: ModelVisibilityEdit,
-          edit: ModelVisibilityEdit,
+          create: ModelVisibilityEditRequired,
+          edit: ModelVisibilityEditRequired,
         },
+        // the login pages build their MUI theme from it: createTheme throws
+        // for an empty main
+        validate: validatePresence,
       },
       "config.theme.primary.dark": {
         type: new ModelDataTypeColorRendererCC(),
@@ -525,9 +528,12 @@ export const AppAdminModel = (
         customData: null,
         visibility: {
           overview: ModelVisibilityDisabled,
-          create: ModelVisibilityEdit,
-          edit: ModelVisibilityEdit,
+          create: ModelVisibilityEditRequired,
+          edit: ModelVisibilityEditRequired,
         },
+        // the login pages build their MUI theme from it: createTheme throws
+        // for an empty main
+        validate: validatePresence,
       },
       "config.theme.secondary.dark": {
         type: new ModelDataTypeColorRendererCC(),
