@@ -18,6 +18,7 @@ import {
   ModelVisibilityEditRequired,
   ModelVisibilityGridView,
   useCCLocaleSwitcherTranslations,
+  validateLocalizedPresence,
   validatePresence,
 } from "components-care";
 import BackendConnector from "../connectors/BackendConnector";
@@ -137,7 +138,7 @@ export const AppAdminModel = (
               create: ModelVisibilityDisabledReadOnly,
               edit: ModelVisibilityDisabledReadOnly,
             },
-        validate: validatePresence,
+        validate: validateLocalizedPresence,
       },
       import_candos: {
         type: new ModelDataTypeStringRendererMUI({
@@ -179,7 +180,7 @@ export const AppAdminModel = (
               create: ModelVisibilityDisabledReadOnly,
               edit: ModelVisibilityDisabledReadOnly,
             },
-        validate: validatePresence,
+        validate: validateLocalizedPresence,
       },
       "config.url": {
         type: new ModelDataTypeStringRendererMUI(),
@@ -290,6 +291,8 @@ export const AppAdminModel = (
         type: new ModelDataTypeLocalizedStringRenderer({
           multiline: true,
           enabledLanguages: SupportedLanguages,
+          // the language the validator requires: its field is the first one
+          defaultLanguage: SupportedLanguages[0],
         }),
         getLabel: () => t("app-admin:fields.config.mailer.footer_html"),
         customData: null,

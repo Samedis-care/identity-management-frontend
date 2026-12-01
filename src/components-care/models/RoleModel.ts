@@ -9,6 +9,7 @@ import {
   ModelVisibilityHidden,
   throwError,
   useParams,
+  validateLocalizedPresence,
 } from "components-care";
 import BackendConnector from "../connectors/BackendConnector";
 import { TFunction } from "i18next";
@@ -72,6 +73,7 @@ export const RoleModel = (
           create: ModelVisibilityEditRequired,
           edit: ModelVisibilityEditRequired,
         },
+        validate: validateLocalizedPresence,
         filterable: true,
         sortable: true,
       },
@@ -101,6 +103,7 @@ export const RoleModel = (
           create: ModelVisibilityEditRequired,
           edit: ModelVisibilityEditRequired,
         },
+        validate: validateLocalizedPresence,
         filterable: true,
         sortable: true,
       },
