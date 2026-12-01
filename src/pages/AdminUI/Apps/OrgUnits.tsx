@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   BackendDataGrid,
   DataGridLocalStoragePersist,
@@ -24,6 +32,10 @@ import DrillDownBar, { DrillDownCrumb } from "../../../components/DrillDownBar";
 import ErrorInfo from "../../Account/components/ErrorInfo";
 import { PageProps } from "components-care/dist/backend-components/Form/Form";
 import { CrudFormProps } from "components-care/dist/backend-components/CRUD";
+import {
+  FormPageGuard,
+  FormPageGuardContext,
+} from "components-care/dist/backend-components/Form/FormPageGuard";
 import type { OrganizationModelType } from "../../../components-care/models/OrganizationModel";
 
 const OrgUnitRoot = styled(Box)({
@@ -79,9 +91,32 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<UnitTab>("children");
   const tabIdBase = useId();
+  // the Form hands its leave guard only to its pages: the unit's page passes
+  // it up, so that the tab bar can ask it
+  const formGuard = useRef<FormPageGuard | null>(null);
+  const guardedForm = useMemo(() => {
+    const FormPage = form;
+    const GuardedFormPage = (
+      props: PageProps<OrganizationModelType, CrudFormProps>,
+    ) => {
+      const guard = useContext(FormPageGuardContext);
+      useEffect(() => {
+        formGuard.current = guard;
+        return () => {
+          if (formGuard.current === guard) formGuard.current = null;
+        };
+      }, [guard]);
+      return <FormPage {...props} />;
+    };
+    return GuardedFormPage;
+  }, [form]);
   const handleTabChange = useCallback(
     (_evt: React.SyntheticEvent, newValue: UnitTab) => {
-      setTab(newValue);
+      // the bar switches a state, not the route, so the guard doesn't see that
+      // leaving the edit tab unmounts the Form: ask it like the form's Back
+      const guard = formGuard.current;
+      if (guard) void guard.confirmLeave(() => setTab(newValue));
+      else setTab(newValue);
     },
     [],
   );
@@ -254,7 +289,7 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
                   hasCustomSubmitHandler: false,
                 }}
               >
-                {form}
+                {guardedForm}
               </Form>
             }
           />

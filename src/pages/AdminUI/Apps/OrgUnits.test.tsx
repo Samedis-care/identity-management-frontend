@@ -14,11 +14,23 @@ const UNIT_ID = "0000000000000000000000b1";
 vi.mock("../../../components-care/GridWrapper", () => ({
   default: () => <div>unit-children</div>,
 }));
+vi.mock("./OrgUnitForm", () => ({
+  default: () => (
+    <div>
+      unit-form
+      <input aria-label={"unit-name"} />
+    </div>
+  ),
+}));
 vi.mock("components-care", async (importOriginal) => {
   const { useEffect } = await import("react");
-  const { default: useFormPageGuard } =
+  const { default: useFormPageGuard, FormPageGuardContext } =
     await import("components-care/dist/backend-components/Form/FormPageGuard");
-  const UnsavedForm = () => {
+  const UnsavedForm = ({
+    children: Page,
+  }: {
+    children: React.ComponentType;
+  }) => {
     const guard = useFormPageGuard({
       readOnlyBesidesSaving: false,
       unsaved: true,
@@ -26,7 +38,11 @@ vi.mock("components-care", async (importOriginal) => {
       removeEventListener: () => {},
     });
     useEffect(() => guard.enable(), [guard]);
-    return <div>unit-form</div>;
+    return (
+      <FormPageGuardContext.Provider value={guard}>
+        <Page />
+      </FormPageGuardContext.Provider>
+    );
   };
   return {
     ...(await importOriginal<typeof import("components-care")>()),
@@ -121,5 +137,46 @@ describe("the form of a new child unit with unsaved changes", () => {
       `/apps/app/ous/${UNIT_ID}/new`,
     );
     expect(screen.getByText("unit-form")).toBeInTheDocument();
+  });
+});
+
+describe("the edit tab of a unit with unsaved changes", () => {
+  it("asks before the children tab unmounts its form", async () => {
+    const { user } = openUnit();
+    const editTab = await screen.findByRole("tab", { name: "tab.edit" });
+    await user.click(editTab);
+    await user.type(screen.getByRole("textbox", { name: "unit-name" }), "B");
+
+    await user.click(screen.getByRole("tab", { name: "tab.children" }));
+    const question = await screen.findByRole("dialog");
+    expect(question).toHaveTextContent(
+      "backend-components.form.back-on-dirty.title",
+    );
+
+    await user.click(
+      within(question).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.no",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(editTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("textbox", { name: "unit-name" })).toHaveValue("B");
+  });
+
+  it("shows the children once the question is confirmed", async () => {
+    const { user } = openUnit();
+    await user.click(await screen.findByRole("tab", { name: "tab.edit" }));
+
+    await user.click(screen.getByRole("tab", { name: "tab.children" }));
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.yes",
+      }),
+    );
+    expect(await screen.findByRole("tabpanel")).toHaveTextContent(
+      "unit-children",
+    );
   });
 });
