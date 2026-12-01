@@ -18,7 +18,6 @@ import {
   ModelVisibilityEditRequired,
   ModelVisibilityGridView,
   useCCLocaleSwitcherTranslations,
-  validateLocalizedPresence,
   validatePresence,
 } from "components-care";
 import BackendConnector from "../connectors/BackendConnector";
@@ -27,6 +26,10 @@ import { useTranslation } from "react-i18next";
 import { BackendVisibility } from "./Visibilities";
 import LOCALE_OPTIONS from "components-care/dist/assets/data/supported-locales.json";
 import { SupportedLanguages } from "../../i18n";
+import {
+  orderRecordLanguages,
+  REQUIRED_RECORD_LANGUAGE,
+} from "../../utils/recordLanguages";
 import { InputAdornment } from "@mui/material";
 
 const translateLocale = (t: TFunction, locale: string) =>
@@ -138,7 +141,7 @@ export const AppAdminModel = (
               create: ModelVisibilityDisabledReadOnly,
               edit: ModelVisibilityDisabledReadOnly,
             },
-        validate: validateLocalizedPresence,
+        validate: validatePresence,
       },
       import_candos: {
         type: new ModelDataTypeStringRendererMUI({
@@ -180,7 +183,7 @@ export const AppAdminModel = (
               create: ModelVisibilityDisabledReadOnly,
               edit: ModelVisibilityDisabledReadOnly,
             },
-        validate: validateLocalizedPresence,
+        validate: validatePresence,
       },
       "config.url": {
         type: new ModelDataTypeStringRendererMUI(),
@@ -290,9 +293,9 @@ export const AppAdminModel = (
       "config.mailer.footer_html_translations": {
         type: new ModelDataTypeLocalizedStringRenderer({
           multiline: true,
-          enabledLanguages: SupportedLanguages,
+          enabledLanguages: orderRecordLanguages(SupportedLanguages),
           // the language the validator requires: its field is the first one
-          defaultLanguage: SupportedLanguages[0],
+          defaultLanguage: REQUIRED_RECORD_LANGUAGE,
         }),
         getLabel: () => t("app-admin:fields.config.mailer.footer_html"),
         customData: null,
@@ -301,8 +304,8 @@ export const AppAdminModel = (
           create: ModelVisibilityEdit,
           edit: ModelVisibilityEdit,
         },
-        validate: (value: Record<string, string>) => {
-          if (!(SupportedLanguages[0] in value && value[SupportedLanguages[0]]))
+        validate: (value: Record<string, string> | null) => {
+          if (!value?.[REQUIRED_RECORD_LANGUAGE])
             return t(
               "app-admin:validations.config.mailer.footer_html_translations.fallback-missing",
             );

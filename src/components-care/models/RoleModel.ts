@@ -10,6 +10,7 @@ import {
   throwError,
   useParams,
   validateLocalizedPresence,
+  validateLocalizedPresenceFor,
 } from "components-care";
 import BackendConnector from "../connectors/BackendConnector";
 import { TFunction } from "i18next";
@@ -20,6 +21,10 @@ import { MultiLanguageInputSupportedLanguages } from "components-care/dist/stand
 import useApp from "../../utils/useApp";
 import useAppLanguages from "../../utils/useAppLanguages";
 import { useMemo } from "react";
+import {
+  orderRecordLanguages,
+  REQUIRED_RECORD_LANGUAGE,
+} from "../../utils/recordLanguages";
 
 export interface RoleModelParams {
   app: string;
@@ -40,8 +45,18 @@ export const RoleModel = (
     functionality,
     picker,
   }: RoleModelParams,
-) =>
-  new Model(
+) => {
+  // English is the language a role's texts must be filled in (where the app
+  // has it), first in the inputs, then German, then the app's others
+  const hasRequired = supportedLanguages.includes(REQUIRED_RECORD_LANGUAGE);
+  const textLanguages = {
+    enabledLanguages: orderRecordLanguages(supportedLanguages),
+    defaultLanguage: hasRequired ? REQUIRED_RECORD_LANGUAGE : null,
+  };
+  const validateText = hasRequired
+    ? validateLocalizedPresenceFor([REQUIRED_RECORD_LANGUAGE])
+    : validateLocalizedPresence;
+  return new Model(
     "role",
     {
       id: {
@@ -64,7 +79,7 @@ export const RoleModel = (
       },
       title_translations: {
         type: new ModelDataTypeLocalizedStringRenderer({
-          enabledLanguages: supportedLanguages,
+          ...textLanguages,
         }),
         getLabel: () => t("roles:fields.title"),
         customData: null,
@@ -73,7 +88,7 @@ export const RoleModel = (
           create: ModelVisibilityEditRequired,
           edit: ModelVisibilityEditRequired,
         },
-        validate: validateLocalizedPresence,
+        validate: validateText,
         filterable: true,
         sortable: true,
       },
@@ -94,7 +109,7 @@ export const RoleModel = (
       description_translations: {
         type: new ModelDataTypeLocalizedStringRenderer({
           multiline: true,
-          enabledLanguages: supportedLanguages,
+          ...textLanguages,
         }),
         getLabel: () => t("roles:fields.description"),
         customData: null,
@@ -103,7 +118,7 @@ export const RoleModel = (
           create: ModelVisibilityEditRequired,
           edit: ModelVisibilityEditRequired,
         },
-        validate: validateLocalizedPresence,
+        validate: validateText,
         filterable: true,
         sortable: true,
       },
@@ -142,6 +157,7 @@ export const RoleModel = (
       tenant,
     },
   );
+};
 
 export type RoleModelType = ReturnType<typeof RoleModel>;
 

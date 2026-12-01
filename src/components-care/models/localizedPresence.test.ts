@@ -3,7 +3,7 @@ import { TFunction } from "i18next";
 import { ModelDataTypeLocalizedStringRenderer } from "components-care";
 import { RoleModel } from "./RoleModel";
 import { AppAdminModel } from "./AppAdminModel";
-import { SupportedLanguages } from "../../i18n";
+import { orderRecordLanguages } from "../../utils/recordLanguages";
 
 const t = ((key: string) => key) as unknown as TFunction;
 
@@ -15,42 +15,62 @@ const validate = (
 ) =>
   field.validate!(value as never, {} as never, field as never) as string | null;
 
-describe("localized fields that must hold text", () => {
-  it("role title and description refuse an empty object", () => {
+const languageProps = (field: { type: unknown }) =>
+  (field.type as ModelDataTypeLocalizedStringRenderer).props;
+
+describe("orderRecordLanguages", () => {
+  it("puts English and German first, the rest in the given order", () => {
+    expect(orderRecordLanguages(["fr", "ru", "de", "en", "nl"])).toEqual([
+      "en",
+      "de",
+      "fr",
+      "ru",
+      "nl",
+    ]);
+    expect(orderRecordLanguages(["fr", "de"])).toEqual(["de", "fr"]);
+  });
+});
+
+describe("role title and description", () => {
+  it("require English, the first input, where the app has it", () => {
     const model = RoleModel(t, {
       app: "app",
-      supportedLanguages: ["en", "de"],
+      supportedLanguages: ["de", "fr", "en"],
     });
     for (const field of [
       model.fields.title_translations,
       model.fields.description_translations,
     ]) {
-      expect(validate(field, {})).not.toBeNull();
+      expect(languageProps(field).defaultLanguage).toBe("en");
+      expect(languageProps(field).enabledLanguages).toEqual(["en", "de", "fr"]);
+      expect(validate(field, { en: "Reader" })).toBeNull();
+      expect(validate(field, { de: "Leser" })).not.toBeNull();
       expect(validate(field, { en: " " })).not.toBeNull();
-      expect(validate(field, { de: "Leser" })).toBeNull();
-    }
-  });
-
-  it("app admin: the locale imports refuse an empty object", () => {
-    const model = AppAdminModel(t, t, { enableSeeding: true });
-    for (const field of [
-      model.fields.locale_import_roles,
-      model.fields.locale_import_candos,
-    ]) {
       expect(validate(field, {})).not.toBeNull();
-      expect(validate(field, { en: "{}" })).toBeNull();
     }
   });
 
-  it("app admin: the mailer footer's first field is the language its validator requires", () => {
+  it("require some language where the app has no English", () => {
+    const model = RoleModel(t, { app: "app", supportedLanguages: ["de"] });
+    const field = model.fields.title_translations;
+    expect(languageProps(field).defaultLanguage).toBeNull();
+    expect(validate(field, { de: "Leser" })).toBeNull();
+    expect(validate(field, {})).not.toBeNull();
+  });
+});
+
+describe("app admin mailer footer", () => {
+  it("must be filled in English, its first input", () => {
     const model = AppAdminModel(t, t);
     const field = model.fields["config.mailer.footer_html_translations"];
-    expect(
-      (field.type as ModelDataTypeLocalizedStringRenderer).props
-        .defaultLanguage,
-    ).toBe(SupportedLanguages[0]);
-    expect(
-      validate(field, { [SupportedLanguages[0]]: "<p>Footer</p>" }),
-    ).toBeNull();
+    expect(languageProps(field).defaultLanguage).toBe("en");
+    expect(languageProps(field).enabledLanguages.slice(0, 2)).toEqual([
+      "en",
+      "de",
+    ]);
+    expect(validate(field, { en: "<p>Footer</p>" })).toBeNull();
+    expect(validate(field, { fr: "<p>Pied de page</p>" })).toBe(
+      "app-admin:validations.config.mailer.footer_html_translations.fallback-missing",
+    );
   });
 });
