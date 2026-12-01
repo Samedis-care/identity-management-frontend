@@ -33,6 +33,11 @@ const translateLocale = (t: TFunction, locale: string) =>
     `locale-switcher:${locale}.country`,
   )})`;
 
+// the timeout fields' units, part of their inputs' descriptions: a screen
+// reader names the unit with the number
+const OPEN_TIMEOUT_UNIT_ID = "app-admin-smtp-open-timeout-unit";
+const READ_TIMEOUT_UNIT_ID = "app-admin-smtp-read-timeout-unit";
+
 export type AppAdminModelOptions = Partial<{
   enableSeeding: boolean;
   appLocales?: string[];
@@ -437,12 +442,15 @@ export const AppAdminModel = (
             input: {
               endAdornment: (
                 <InputAdornment position={"end"}>
-                  {t(
-                    "app-admin:fields.config.mailer.smtp_settings.open_timeout_unit",
-                  )}
+                  <span id={OPEN_TIMEOUT_UNIT_ID}>
+                    {t(
+                      "app-admin:fields.config.mailer.smtp_settings.open_timeout_unit",
+                    )}
+                  </span>
                 </InputAdornment>
               ),
             },
+            htmlInput: { "aria-describedby": OPEN_TIMEOUT_UNIT_ID },
           },
         }),
         getLabel: () =>
@@ -466,12 +474,15 @@ export const AppAdminModel = (
             input: {
               endAdornment: (
                 <InputAdornment position={"end"}>
-                  {t(
-                    "app-admin:fields.config.mailer.smtp_settings.read_timeout_unit",
-                  )}
+                  <span id={READ_TIMEOUT_UNIT_ID}>
+                    {t(
+                      "app-admin:fields.config.mailer.smtp_settings.read_timeout_unit",
+                    )}
+                  </span>
                 </InputAdornment>
               ),
             },
+            htmlInput: { "aria-describedby": READ_TIMEOUT_UNIT_ID },
           },
         }),
         getLabel: () =>
