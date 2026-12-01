@@ -16,10 +16,11 @@ const AppsSection = React.lazy(() => import("../pages/AppsSection"));
 const NotFound = React.lazy(() => import("../../NotFound"));
 const Forbidden = React.lazy(() => import("../../Forbidden"));
 
-// admin routes, the longest first so nested app/tenant routes win
+// admin routes: the menu entries with a page, in any order (Routes renders the
+// most specific match, so nested app/tenant routes win)
 const ADMIN_ROUTES = AllMenuItems.filter(
   (entry) => entry.route && entry.component,
-).sort((a, b) => (b.route?.length ?? 0) - (a.route?.length ?? 0));
+);
 
 const ACCOUNT_ROUTES = (
   <Routes>
