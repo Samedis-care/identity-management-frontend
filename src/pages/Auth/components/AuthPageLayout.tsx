@@ -301,7 +301,7 @@ const AuthPageLayoutInner = (props: AuthPageLayoutProps) => {
           flexWrap: "nowrap",
         }}
       >
-        <Grid size="grow">
+        <Grid size="grow" component={"main"}>
           <StyledContainer maxWidth={"xs"}>
             <Box sx={{ my: 4 }}>
               <ContainerGrid
