@@ -1,6 +1,12 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useRef } from "react";
 import { styled } from "@mui/material";
-import { Loader, Route, Routes, usePermissionContext } from "components-care";
+import {
+  Loader,
+  Route,
+  Routes,
+  usePermissionContext,
+  useResetScrollOnNavigation,
+} from "components-care";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import { AllMenuItems, checkMenuItemPermission } from "../../AdminUI/MenuDef";
@@ -62,9 +68,13 @@ const AccountContent = () => {
   const { t } = useTranslation("account");
   const [perms] = usePermissionContext();
   const adminPage = useIsAdminPage();
+  // the pages scroll in the scroller, which stays mounted: without this, the
+  // next page opens as far down as the last one was scrolled
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  useResetScrollOnNavigation(scrollerRef);
   return (
     <Root>
-      <Scroller className={adminPage ? "admin" : undefined}>
+      <Scroller ref={scrollerRef} className={adminPage ? "admin" : undefined}>
         <Suspense fallback={<Loader />}>
           <ErrorBoundary>
             <Routes>

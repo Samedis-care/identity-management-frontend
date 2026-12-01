@@ -157,7 +157,8 @@ const useStickyApp = (): string | null => {
         search: params.toString(),
         hash: location.hash,
       },
-      { replace: true },
+      // the same page: the navigation before decided the scroll position
+      { replace: true, preventScrollReset: true },
     );
   }, [app, location.hash, location.pathname, location.search, navigate]);
   return app;

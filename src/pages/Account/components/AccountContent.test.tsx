@@ -1,9 +1,10 @@
 import React, { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { usePermissionContext } from "components-care";
 import { FrameworkHistory } from "components-care/dist/framework/History";
 import { renderWithProviders } from "../../../test/render";
+import { fakeScrollTop } from "../../../test/scroll";
 import AccountContent from "./AccountContent";
 
 // every admin page renders its name only
@@ -60,5 +61,27 @@ describe("AccountContent", () => {
       </AsAdmin>,
     );
     expect(await screen.findByText(`page:${name}`)).toBeInTheDocument();
+  });
+
+  it("opens the next page at the top of its scroll container", async () => {
+    FrameworkHistory.replace("/apps");
+    renderWithProviders(
+      <div data-testid={"host"}>
+        <AsAdmin>
+          <AccountContent />
+        </AsAdmin>
+      </div>,
+    );
+    await screen.findByText("page:apps");
+    // the pages scroll in the element inside the content's root
+    const scroller = screen.getByTestId("host").firstElementChild!
+      .firstElementChild as HTMLElement;
+    fakeScrollTop(scroller);
+    scroller.scrollTop = 500;
+
+    act(() => FrameworkHistory.push("/users"));
+
+    expect(await screen.findByText("page:users")).toBeInTheDocument();
+    expect(scroller.scrollTop).toBe(0);
   });
 });
