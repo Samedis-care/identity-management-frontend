@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { renderWithProviders } from "../../../test/render";
 import ErrorInfo from "./ErrorInfo";
 
@@ -13,5 +13,14 @@ describe("ErrorInfo", () => {
     expect(alert).toHaveTextContent("common.error");
     expect(screen.getByText("Wrong password")).toBeVisible();
     expect(alert).toContainElement(screen.getByText("Wrong password"));
+  });
+
+  // it shows below page titles, in dialogs and on admin pages: a heading
+  // would fit the outline of only some of them
+  it("is no heading", () => {
+    renderWithProviders(<ErrorInfo message={"Wrong password"} />);
+    expect(
+      within(screen.getByRole("alert")).queryByRole("heading"),
+    ).not.toBeInTheDocument();
   });
 });

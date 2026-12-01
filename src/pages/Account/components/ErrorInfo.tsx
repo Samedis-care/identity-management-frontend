@@ -9,7 +9,8 @@ export interface ErrorInfoProps {
 /**
  * error message in an open red InfoBox, announced by screen readers when it
  * appears (role alert): the focus stays where the user was, e.g. on a submit
- * button
+ * button. A notice, not a section: its heading stays out of the outline of
+ * the page or dialog it shows in.
  */
 const ErrorInfo = (props: ErrorInfoProps) => {
   const { t } = useTranslation("account");
@@ -18,6 +19,7 @@ const ErrorInfo = (props: ErrorInfoProps) => {
       role={"alert"}
       status={"error"}
       heading={t("common.error")}
+      headingComponent={"div"}
       message={props.message}
       alwaysExpanded
     />

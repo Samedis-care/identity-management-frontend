@@ -150,6 +150,8 @@ const ProfileForm = (props: PageProps<ProfileModelType, undefined>) => {
                   heading={t("profile.email.login-pending", {
                     EMAIL: unconfirmedEmail,
                   })}
+                  // a notice on the address above, not a section
+                  headingComponent={"div"}
                   message={t("profile.email.login-pending-text")}
                   alwaysExpanded
                 />
@@ -176,6 +178,8 @@ const ProfileForm = (props: PageProps<ProfileModelType, undefined>) => {
                   heading={t("profile.email.recovery-pending", {
                     EMAIL: unconfirmedRecovery,
                   })}
+                  // a notice on the address above, not a section
+                  headingComponent={"div"}
                   message={t("profile.email.recovery-pending-text")}
                   alwaysExpanded
                 />

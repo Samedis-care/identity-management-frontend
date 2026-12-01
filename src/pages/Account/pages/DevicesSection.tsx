@@ -98,6 +98,8 @@ const DevicesSection = () => {
           <InfoBox
             status={"info"}
             heading={t("devices.info-heading")}
+            // the first section below the page title
+            headingComponent={"h2"}
             message={
               <InfoList>
                 <li>{t("devices.sessions.text")}</li>

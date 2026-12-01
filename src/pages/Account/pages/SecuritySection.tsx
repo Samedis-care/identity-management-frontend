@@ -82,6 +82,8 @@ const SecuritySection = () => {
         <InfoBox
           status={active === SAFEGUARDS ? "success" : "warning"}
           heading={t("security.status.heading", { COUNT: active })}
+          // the first section below the page title
+          headingComponent={"h2"}
           alwaysExpanded
           message={
             <StatusList>

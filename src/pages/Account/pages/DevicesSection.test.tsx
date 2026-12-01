@@ -34,6 +34,19 @@ vi.mock(
   }),
 );
 
+describe("the page's outline", () => {
+  it("has the info box at level 2, below the page title", () => {
+    renderWithProviders(<DevicesSection />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "devices.title",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "devices.info-heading",
+    );
+    expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+  });
+});
+
 describe("deleting sessions", () => {
   // the number is only in components-care's texts: cimode shows the bare key
   beforeAll(() => ccI18n.changeLanguage("en"));
