@@ -92,7 +92,7 @@ const DataGridPicker = <M extends ModelUnknown>(
               </GridContainer>
               <Box sx={{ p: 2 }}>
                 <Button onClick={handleDone} variant={"contained"}>
-                  Add
+                  {t("picker.add")}
                 </Button>
               </Box>
             </>
