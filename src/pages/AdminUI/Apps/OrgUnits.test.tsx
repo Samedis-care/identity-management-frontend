@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { Route, Routes } from "components-care";
 import { FrameworkHistory } from "components-care/dist/framework/History";
 import { renderWithProviders } from "../../../test/render";
@@ -9,14 +9,30 @@ import OrgUnits from "./OrgUnits";
 const UNIT_ID = "0000000000000000000000b1";
 
 // jsdom has no layout, so a real data grid shows nothing: the children tab
-// shows a stand-in, as does the edit tab for the unit's form
+// shows a stand-in, as does the edit tab for the unit's form, one with unsaved
+// changes that components-care's leave guard guards as the Form's pages do
 vi.mock("../../../components-care/GridWrapper", () => ({
   default: () => <div>unit-children</div>,
 }));
-vi.mock("components-care", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("components-care")>()),
-  Form: () => <div>unit-form</div>,
-}));
+vi.mock("components-care", async (importOriginal) => {
+  const { useEffect } = await import("react");
+  const { default: useFormPageGuard } =
+    await import("components-care/dist/backend-components/Form/FormPageGuard");
+  const UnsavedForm = () => {
+    const guard = useFormPageGuard({
+      readOnlyBesidesSaving: false,
+      unsaved: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    useEffect(() => guard.enable(), [guard]);
+    return <div>unit-form</div>;
+  };
+  return {
+    ...(await importOriginal<typeof import("components-care")>()),
+    Form: UnsavedForm,
+  };
+});
 
 const organizationModel = vi.hoisted(() => ({
   getCached: vi.fn(),
@@ -31,8 +47,11 @@ vi.mock(
   }),
 );
 
-/** opens a unit below the app's root, one that has children */
-const openUnit = () => {
+/**
+ * opens a unit below the app's root, one that has children
+ * @param below the path below the unit, e.g. "new" for a new child
+ */
+const openUnit = (below?: string) => {
   organizationModel.getCached.mockResolvedValue([
     {
       id: UNIT_ID,
@@ -42,7 +61,7 @@ const openUnit = () => {
     },
     {},
   ]);
-  FrameworkHistory.push(`/apps/app/ous/${UNIT_ID}`);
+  FrameworkHistory.push(`/apps/app/ous/${UNIT_ID}${below ? `/${below}` : ""}`);
   return renderWithProviders(
     <Routes>
       <Route path={"/apps/:app/ous/*"} element={<OrgUnits />} />
@@ -76,5 +95,31 @@ describe("the tab bar of an opened organizational unit", () => {
     expect(panel).toHaveAccessibleName("tab.edit");
     expect(editTab).toHaveAttribute("aria-controls", panel.id);
     expect(childrenTab.getAttribute("aria-controls")).not.toBe(panel.id);
+  });
+});
+
+describe("the form of a new child unit with unsaved changes", () => {
+  it("asks before a crumb leaves it for the parent unit", async () => {
+    const { user } = openUnit("new");
+    expect(await screen.findByText("unit-form")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Unit A" }));
+    const question = await screen.findByRole("dialog");
+    expect(question).toHaveTextContent(
+      "backend-components.form.back-on-dirty.title",
+    );
+
+    await user.click(
+      within(question).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.no",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(FrameworkHistory.location.pathname).toBe(
+      `/apps/app/ous/${UNIT_ID}/new`,
+    );
+    expect(screen.getByText("unit-form")).toBeInTheDocument();
   });
 });

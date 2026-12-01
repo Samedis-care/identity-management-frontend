@@ -7,6 +7,7 @@ import {
   InfoBox,
   Loader,
   ModelRecord,
+  Route,
   throwError,
   useParams,
   useNavigate,
@@ -226,28 +227,37 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
         aria-labelledby={getUnitTabId(tabIdBase, tab)}
       >
         {tab === "edit" ? (
-          <Form
-            id={currentRecord ? (currentRecord.id ?? null) : null}
-            model={model}
-            errorComponent={DefaultErrorComponent}
-            renderConditionally
-            onSubmit={(data) => {
-              const id = data.id;
-              navigate(
-                path.map((part) => (part === "new" ? id : part)).join("/"),
-              );
-            }}
-            customProps={{
-              goBack: () =>
-                navigate(
-                  `${pathPrefix}/${path.slice(0, path.length - 1).join("/")}`,
-                ),
-              open: () => throwError("open not implemented"),
-              hasCustomSubmitHandler: false,
-            }}
-          >
-            {form}
-          </Form>
+          // the whole tree is one Routes entry (ous/*): the form's own Route
+          // lets its leave guard ask on the way to another unit (a crumb),
+          // not only on the way out of the tree
+          <Route
+            path={path.join("/")}
+            end
+            element={
+              <Form
+                id={currentRecord ? (currentRecord.id ?? null) : null}
+                model={model}
+                errorComponent={DefaultErrorComponent}
+                renderConditionally
+                onSubmit={(data) => {
+                  const id = data.id;
+                  navigate(
+                    path.map((part) => (part === "new" ? id : part)).join("/"),
+                  );
+                }}
+                customProps={{
+                  goBack: () =>
+                    navigate(
+                      `${pathPrefix}/${path.slice(0, path.length - 1).join("/")}`,
+                    ),
+                  open: () => throwError("open not implemented"),
+                  hasCustomSubmitHandler: false,
+                }}
+              >
+                {form}
+              </Form>
+            }
+          />
         ) : (
           grid
         )}
