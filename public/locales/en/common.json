@@ -72,5 +72,8 @@
     "local-storage": "Your browser does not support local storage",
     "session-storage": "Your browser does not support session storage",
     "info": "Please correct these issues or try using a different browser"
+  },
+  "drill-down-bar": {
+    "label": "Breadcrumb"
   }
 }

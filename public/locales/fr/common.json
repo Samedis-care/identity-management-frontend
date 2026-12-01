@@ -72,5 +72,8 @@
     "local-storage": "Votre navigateur ne prend pas en charge le stockage local",
     "session-storage": "Votre navigateur ne prend pas en charge le stockage de session",
     "info": "Veuillez corriger ces problèmes ou essayer d'utiliser un autre navigateur"
+  },
+  "drill-down-bar": {
+    "label": "Fil d'Ariane"
   }
 }

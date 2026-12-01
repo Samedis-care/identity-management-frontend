@@ -6,6 +6,7 @@ import {
   styled,
 } from "@mui/material";
 import { Link } from "components-care";
+import { useTranslation } from "react-i18next";
 
 export interface DrillDownCrumb {
   label: React.ReactNode;
@@ -32,22 +33,32 @@ const Root = styled("div")(({ theme }) => ({
  * Path of a record opened from a tab of a page, in place of that page's tab
  * bar: the record brings its own tabs, so only one tab level is visible
  */
-const DrillDownBar = (props: DrillDownBarProps) => (
-  <Root>
-    <Breadcrumbs>
-      {props.crumbs.map((crumb, idx) =>
-        crumb.to ? (
-          <MuiLink key={idx} to={crumb.to} component={Link} underline="hover">
-            {crumb.label}
-          </MuiLink>
-        ) : (
-          <Typography key={idx} color={"text.primary"} variant={"subtitle1"}>
-            {crumb.label}
-          </Typography>
-        ),
-      )}
-    </Breadcrumbs>
-  </Root>
-);
+const DrillDownBar = (props: DrillDownBarProps) => {
+  const { t } = useTranslation("common");
+  return (
+    <Root>
+      <Breadcrumbs aria-label={t("drill-down-bar.label")}>
+        {props.crumbs.map((crumb, idx) =>
+          crumb.to ? (
+            <MuiLink key={idx} to={crumb.to} component={Link} underline="hover">
+              {crumb.label}
+            </MuiLink>
+          ) : (
+            // the open record: text in the path, not a heading
+            <Typography
+              key={idx}
+              component={"span"}
+              color={"text.primary"}
+              variant={"subtitle1"}
+              aria-current={"page"}
+            >
+              {crumb.label}
+            </Typography>
+          ),
+        )}
+      </Breadcrumbs>
+    </Root>
+  );
+};
 
 export default React.memo(DrillDownBar);

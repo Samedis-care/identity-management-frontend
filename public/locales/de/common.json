@@ -72,5 +72,8 @@
     "local-storage": "Dein Browser unterstützt keine lokale Speicherung",
     "session-storage": "Dein Browser unterstützt keine Sitzungsspeicherung",
     "info": "Bitte behebe diese Probleme oder versuche es mit einem anderen Browser"
+  },
+  "drill-down-bar": {
+    "label": "Brotkrümelpfad"
   }
 }

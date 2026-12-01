@@ -72,5 +72,8 @@
     "local-storage": "Jouw browser ondersteunt geen lokale opslag",
     "session-storage": "Jouw browser ondersteunt geen sessieopslag",
     "info": "Corrigeer deze problemen of probeer een andere browser"
+  },
+  "drill-down-bar": {
+    "label": "Kruimelpad"
   }
 }
