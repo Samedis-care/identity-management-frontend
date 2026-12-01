@@ -107,6 +107,15 @@ const TopLine = styled("div")(({ theme }) => ({
   background: theme.palette.brand.topLine,
 }));
 
+// the page's main landmark, as PortalLayout renders it around the content in
+// the left layout; the content fills it and scrolls inside it
+const TopMain = styled("main")({
+  flexGrow: 1,
+  minHeight: 0,
+  display: "flex",
+  flexDirection: "column",
+});
+
 // app and tenant of the admin pages, shown in the top bar
 const ADMIN_CONTEXT = (
   <>
@@ -203,7 +212,9 @@ const AccountLayout = () => {
             </TopBarContent>
             <TopLine />
           </AppBar>
-          <AccountContent />
+          <TopMain>
+            <AccountContent />
+          </TopMain>
         </TopLayout>
       )}
     </AccountAppContext.Provider>
