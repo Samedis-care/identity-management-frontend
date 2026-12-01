@@ -11,6 +11,7 @@ import {
   RoleModelSelectorSort,
   useRoleModel,
 } from "../../../../components-care/models/RoleModel";
+import { getOrganizationRoleId } from "./organizationRoleData";
 import type { RoleModelType } from "../../../../components-care/models/RoleModel";
 
 export interface OrganizationRoleSelectorProps {
@@ -47,12 +48,15 @@ const OrganizationRoleSelector = (props: OrganizationRoleSelectorProps) => {
         label: record.label,
         icon: record.icon,
       })}
-      deserialize={(data: Record<string, unknown>): OrganizationRoleData => ({
-        value: data.id as string,
-        role_id: data.id as string,
-        label: (data.label as string) ?? (data.title as string),
-        onClick: () => navigate(`/apps/${app}/roles/${data.id}`),
-      })}
+      deserialize={(data: Record<string, unknown>): OrganizationRoleData => {
+        const roleId = getOrganizationRoleId(data);
+        return {
+          value: data.id as string,
+          role_id: roleId,
+          label: (data.label as string) ?? (data.title as string),
+          onClick: () => navigate(`/apps/${app}/roles/${roleId}`),
+        };
+      }}
       deserializeModel={(
         data: ModelRecord<RoleModelType>,
       ): Omit<OrganizationRoleData, "value"> => ({
