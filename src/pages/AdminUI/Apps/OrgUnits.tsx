@@ -277,7 +277,7 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
                 onSubmit={(data) => {
                   const id = data.id;
                   navigate(
-                    path.map((part) => (part === "new" ? id : part)).join("/"),
+                    `${pathPrefix}/${path.map((part) => (part === "new" ? id : part)).join("/")}`,
                   );
                 }}
                 customProps={{

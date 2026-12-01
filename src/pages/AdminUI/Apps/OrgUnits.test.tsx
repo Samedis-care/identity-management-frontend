@@ -1,12 +1,13 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
-import { Route, Routes } from "components-care";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { Form, Route, Routes } from "components-care";
 import { FrameworkHistory } from "components-care/dist/framework/History";
 import { renderWithProviders } from "../../../test/render";
 import OrgUnits from "./OrgUnits";
 
 const UNIT_ID = "0000000000000000000000b1";
+const NEW_UNIT_ID = "0000000000000000000000c1";
 
 // jsdom has no layout, so a real data grid shows nothing: the children tab
 // shows a stand-in, as does the edit tab for the unit's form, one with unsaved
@@ -46,7 +47,7 @@ vi.mock("components-care", async (importOriginal) => {
   };
   return {
     ...(await importOriginal<typeof import("components-care")>()),
-    Form: UnsavedForm,
+    Form: vi.fn(UnsavedForm),
   };
 });
 
@@ -111,6 +112,28 @@ describe("the tab bar of an opened organizational unit", () => {
     expect(panel).toHaveAccessibleName("tab.edit");
     expect(editTab).toHaveAttribute("aria-controls", panel.id);
     expect(childrenTab.getAttribute("aria-controls")).not.toBe(panel.id);
+  });
+});
+
+describe("a new child unit", () => {
+  it("is shown at its full path once saved", async () => {
+    const { user } = openUnit("new");
+    expect(await screen.findByText("unit-form")).toBeInTheDocument();
+
+    const { onSubmit } = vi.mocked(Form).mock.lastCall![0];
+    const saved = { id: NEW_UNIT_ID } as Parameters<
+      NonNullable<typeof onSubmit>
+    >[0];
+    await act(() => onSubmit!(saved, saved, saved));
+    // the stand-in form keeps its unsaved changes, a saved form has none
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.yes",
+      }),
+    );
+    expect(FrameworkHistory.location.pathname).toBe(
+      `/apps/app/ous/${UNIT_ID}/${NEW_UNIT_ID}`,
+    );
   });
 });
 
