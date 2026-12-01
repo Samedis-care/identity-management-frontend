@@ -107,6 +107,9 @@
       },
       "default_locale": {
         "not-in-set": "Das ausgewählte Gebietsschema ist für die App nicht aktiviert"
+      },
+      "theme": {
+        "opaque": "Wähle eine deckende Farbe: Theme-Farben können nicht transparent sein"
       }
     }
   },

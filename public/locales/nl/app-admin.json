@@ -107,6 +107,9 @@
       },
       "default_locale": {
         "not-in-set": "De geselecteerde locale is niet ingeschakeld voor de app"
+      },
+      "theme": {
+        "opaque": "Kies een dekkende kleur: themakleuren kunnen niet transparant zijn"
       }
     }
   },

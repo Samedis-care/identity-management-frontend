@@ -43,12 +43,21 @@ export type AppAdminModelOptions = Partial<{
   appLocales?: string[];
 }>;
 
+/** A hex color with an alpha part: #rgba or #rrggbbaa */
+const HEX_WITH_ALPHA = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i;
+
 export const AppAdminModel = (
   t: TFunction,
   ccT: TFunction,
   options?: AppAdminModelOptions,
-) =>
-  new Model(
+) => {
+  // IMB writes the theme colors into its e-mails, and not every mail client
+  // reads a color with an alpha part: theme colors stay opaque
+  const validateOpaqueColor = (value: string | null) =>
+    value && HEX_WITH_ALPHA.test(value)
+      ? t("app-admin:validations.config.theme.opaque")
+      : null;
+  return new Model(
     "app-admin",
     {
       id: {
@@ -501,7 +510,8 @@ export const AppAdminModel = (
             : null,
       },
       "config.theme.primary.main": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.primary.main"),
         customData: null,
         visibility: {
@@ -511,7 +521,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.primary.dark": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.primary.dark"),
         customData: null,
         visibility: {
@@ -521,7 +532,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.primary.light": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.primary.light"),
         customData: null,
         visibility: {
@@ -531,7 +543,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.secondary.main": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.secondary.main"),
         customData: null,
         visibility: {
@@ -541,7 +554,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.secondary.dark": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.secondary.dark"),
         customData: null,
         visibility: {
@@ -551,7 +565,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.secondary.light": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.secondary.light"),
         customData: null,
         visibility: {
@@ -561,7 +576,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.background.default": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () => t("app-admin:fields.config.theme.background.default"),
         customData: null,
         visibility: {
@@ -581,7 +597,8 @@ export const AppAdminModel = (
         },
       },
       "config.theme.components_care.ui_kit.action_button.background_color": {
-        type: new ModelDataTypeColorRendererCC(),
+        type: new ModelDataTypeColorRendererCC({ disableAlpha: true }),
+        validate: validateOpaqueColor,
         getLabel: () =>
           t(
             "app-admin:fields.config.theme.components_care.ui_kit.action_button.background_color",
@@ -618,6 +635,7 @@ export const AppAdminModel = (
     },
     new BackendConnector("v1/app_admin"),
   );
+};
 
 export type AppAdminModelType = ReturnType<typeof AppAdminModel>;
 

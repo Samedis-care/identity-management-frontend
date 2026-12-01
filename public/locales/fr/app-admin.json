@@ -107,6 +107,9 @@
       },
       "default_locale": {
         "not-in-set": "Les paramètres régionaux sélectionnés ne sont pas activés pour l'application"
+      },
+      "theme": {
+        "opaque": "Choisissez une couleur opaque : les couleurs du thème ne peuvent pas être transparentes"
       }
     }
   },

@@ -107,6 +107,9 @@
       },
       "default_locale": {
         "not-in-set": "The selected locale is not enabled for the app"
+      },
+      "theme": {
+        "opaque": "Choose an opaque color: theme colors cannot be transparent"
       }
     }
   },
