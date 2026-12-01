@@ -1,11 +1,14 @@
 import React from "react";
-import { CenteredTypography } from "components-care";
+import { useTranslation } from "react-i18next";
+import ErrorPage from "./components/ErrorPage";
 
 const NotFound = () => {
+  const { t } = useTranslation("common");
   return (
-    <CenteredTypography>
-      {"ERROR 404: The page you're looking for is no longer here."}
-    </CenteredTypography>
+    <ErrorPage
+      title={t("errors.not-found.title")}
+      message={t("errors.not-found.message")}
+    />
   );
 };
 

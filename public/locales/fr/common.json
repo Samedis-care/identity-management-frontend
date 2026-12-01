@@ -21,7 +21,15 @@
     "js": {
       "title": "Quelque chose s'est mal passé."
     },
-    "chunk-load-error": "Une erreur s'est produite lors du chargement de l'application Web. Veuillez recharger la page. Si le problème persiste, vérifiez votre connexion Internet."
+    "chunk-load-error": "Une erreur s'est produite lors du chargement de l'application Web. Veuillez recharger la page. Si le problème persiste, vérifiez votre connexion Internet.",
+    "not-found": {
+      "title": "Page introuvable",
+      "message": "ERREUR 404 : La page que vous recherchez n'est plus ici."
+    },
+    "forbidden": {
+      "title": "Accès refusé",
+      "message": "ERREUR 403 : Vous n'avez pas les autorisations pour cette page"
+    }
   },
   "maintenance": {
     "active": "Mode entretien activé !",

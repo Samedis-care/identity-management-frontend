@@ -21,7 +21,15 @@
     "js": {
       "title": "Etwas ist schief gelaufen."
     },
-    "chunk-load-error": "Beim Laden der Webanwendung ist ein Fehler aufgetreten. Bitte laden die Seite neu. Wenn das Problem weiterhin besteht, überprüfe die Internetverbindung."
+    "chunk-load-error": "Beim Laden der Webanwendung ist ein Fehler aufgetreten. Bitte laden die Seite neu. Wenn das Problem weiterhin besteht, überprüfe die Internetverbindung.",
+    "not-found": {
+      "title": "Seite nicht gefunden",
+      "message": "FEHLER 404: Die Seite, die Du suchst, gibt es hier nicht mehr."
+    },
+    "forbidden": {
+      "title": "Zugriff verweigert",
+      "message": "FEHLER 403: Du hast keine Berechtigung für diese Seite"
+    }
   },
   "maintenance": {
     "active": "Wartungsmodus aktiv!",

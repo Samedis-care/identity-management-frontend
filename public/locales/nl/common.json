@@ -21,7 +21,15 @@
     "js": {
       "title": "Er is iets fout gegaan."
     },
-    "chunk-load-error": "Er is een fout opgetreden tijdens het laden van de webapplicatie. Herlaad alstublieft de pagina. Als het probleem zich blijft voordoen, controleer dan jouw internetverbinding."
+    "chunk-load-error": "Er is een fout opgetreden tijdens het laden van de webapplicatie. Herlaad alstublieft de pagina. Als het probleem zich blijft voordoen, controleer dan jouw internetverbinding.",
+    "not-found": {
+      "title": "Pagina niet gevonden",
+      "message": "FOUT 404: De pagina die je zoekt, is hier niet meer."
+    },
+    "forbidden": {
+      "title": "Toegang geweigerd",
+      "message": "FOUT 403: Je hebt geen rechten voor deze pagina"
+    }
   },
   "maintenance": {
     "active": "Onderhoudsmodus actief!",

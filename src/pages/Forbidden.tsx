@@ -1,11 +1,14 @@
 import React from "react";
-import { CenteredTypography } from "components-care";
+import { useTranslation } from "react-i18next";
+import ErrorPage from "./components/ErrorPage";
 
 const Forbidden = () => {
+  const { t } = useTranslation("common");
   return (
-    <CenteredTypography>
-      {"ERROR 403: You don't have permissions for this page"}
-    </CenteredTypography>
+    <ErrorPage
+      title={t("errors.forbidden.title")}
+      message={t("errors.forbidden.message")}
+    />
   );
 };
 
