@@ -11,7 +11,8 @@
   },
   "tab": {
     "children": "Kinder",
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "label": "Details der Organisationseinheit"
   },
   "save-actors": "Du musst speichern, bevor Du Nutzer hinzufügen kannst.",
   "template-info": "Diese Organisationsstruktur ist die Vorlage für Mandanten: Jeder neue Mandant erhält bei der Anlage dieselben Organisationseinheiten. Neue Einheiten werden auch bei bestehenden Mandanten ergänzt, gelöschte bleiben dort erhalten.",

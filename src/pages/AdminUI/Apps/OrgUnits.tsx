@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   BackendDataGrid,
   DataGridLocalStoragePersist,
@@ -36,6 +36,20 @@ const Intro = styled("div")(({ theme }) => ({
   margin: theme.spacing(2, 2, 0),
 }));
 
+const TabPanel = styled("div")({
+  display: "flex",
+  flexDirection: "column",
+  "& > :last-child": { flexGrow: 1, minHeight: 0 },
+});
+
+type UnitTab = "edit" | "children";
+
+// the bar switches a state, not the route, so the ids that link a tab and its
+// panel come from the bar's useId instead of CC's getTabId / getTabPanelId
+const getUnitTabId = (base: string, tab: UnitTab) => `${base}-tab-${tab}`;
+const getUnitTabPanelId = (base: string, tab: UnitTab) =>
+  `${base}-tabpanel-${tab}`;
+
 // the app, the root of the tree, has no record of its own, so no id
 const APP_ACTOR: Pick<
   ModelRecord<OrganizationModelType>,
@@ -62,9 +76,10 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
   const { app } = useParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"edit" | "children">("children");
+  const [tab, setTab] = useState<UnitTab>("children");
+  const tabIdBase = useId();
   const handleTabChange = useCallback(
-    (_evt: React.SyntheticEvent, newValue: "edit" | "children") => {
+    (_evt: React.SyntheticEvent, newValue: UnitTab) => {
       setTab(newValue);
     },
     [],
@@ -184,45 +199,59 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
     <OrgUnitRoot>
       <DrillDownBar crumbs={crumbs} />
       <AppBar position={"static"}>
-        <Tabs value={tab} onChange={handleTabChange}>
+        <Tabs
+          value={tab}
+          onChange={handleTabChange}
+          aria-label={t("ous:tab.label")}
+        >
           <Tab
             value={"children"}
             label={t("ous:tab.children")}
             disabled={current === "new"}
+            id={getUnitTabId(tabIdBase, "children")}
+            aria-controls={getUnitTabPanelId(tabIdBase, "children")}
           />
           <Tab
             value={"edit"}
             label={t("ous:tab.edit")}
             disabled={!parentRecord}
+            id={getUnitTabId(tabIdBase, "edit")}
+            aria-controls={getUnitTabPanelId(tabIdBase, "edit")}
           />
         </Tabs>
       </AppBar>
-      {tab === "edit" ? (
-        <Form
-          id={currentRecord ? (currentRecord.id ?? null) : null}
-          model={model}
-          errorComponent={DefaultErrorComponent}
-          renderConditionally
-          onSubmit={(data) => {
-            const id = data.id;
-            navigate(
-              path.map((part) => (part === "new" ? id : part)).join("/"),
-            );
-          }}
-          customProps={{
-            goBack: () =>
+      <TabPanel
+        role={"tabpanel"}
+        id={getUnitTabPanelId(tabIdBase, tab)}
+        aria-labelledby={getUnitTabId(tabIdBase, tab)}
+      >
+        {tab === "edit" ? (
+          <Form
+            id={currentRecord ? (currentRecord.id ?? null) : null}
+            model={model}
+            errorComponent={DefaultErrorComponent}
+            renderConditionally
+            onSubmit={(data) => {
+              const id = data.id;
               navigate(
-                `${pathPrefix}/${path.slice(0, path.length - 1).join("/")}`,
-              ),
-            open: () => throwError("open not implemented"),
-            hasCustomSubmitHandler: false,
-          }}
-        >
-          {form}
-        </Form>
-      ) : (
-        grid
-      )}
+                path.map((part) => (part === "new" ? id : part)).join("/"),
+              );
+            }}
+            customProps={{
+              goBack: () =>
+                navigate(
+                  `${pathPrefix}/${path.slice(0, path.length - 1).join("/")}`,
+                ),
+              open: () => throwError("open not implemented"),
+              hasCustomSubmitHandler: false,
+            }}
+          >
+            {form}
+          </Form>
+        ) : (
+          grid
+        )}
+      </TabPanel>
     </OrgUnitRoot>
   );
 };

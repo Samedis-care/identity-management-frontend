@@ -11,7 +11,8 @@
   },
   "tab": {
     "children": "Kinderen",
-    "edit": "Bewerken"
+    "edit": "Bewerken",
+    "label": "Details van de organisatie-eenheid"
   },
   "save-actors": "Sla op voordat je acteurs kunt toewijzen",
   "template-info": "Deze organisatiestructuur is de sjabloon voor tenants: elke nieuwe tenant krijgt bij het aanmaken dezelfde organisatie-eenheden. Nieuwe eenheden worden ook bij bestaande tenants toegevoegd; verwijderde blijven daar behouden.",

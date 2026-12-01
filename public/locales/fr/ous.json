@@ -11,7 +11,8 @@
   },
   "tab": {
     "children": "Enfants",
-    "edit": "Éditer"
+    "edit": "Éditer",
+    "label": "Détails de l'unité organisationnelle"
   },
   "save-actors": "Enregistrez avant de pouvoir affecter des acteurs",
   "template-info": "Cette structure organisationnelle sert de modèle aux locataires : chaque nouveau locataire reçoit les mêmes unités organisationnelles lors de sa création. Les nouvelles unités sont également ajoutées aux locataires existants ; les unités supprimées y sont conservées.",
