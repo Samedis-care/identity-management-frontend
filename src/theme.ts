@@ -310,15 +310,20 @@ export const getTheme = (preferDark: boolean): ThemeOptions => {
       // on phones the menu leads back, so the form shows no back button
       CcDefaultFormPageButtons: {
         styleOverrides: {
-          backButton: {
+          backButton: ({ theme }) => ({
             [`&.${BackButtonDefaultColorClass}:not(.Mui-disabled)`]: {
-              backgroundColor: palette.primary.main,
-              color: palette.primary.contrastText,
+              backgroundColor: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
+              // MUI's hover for a primary contained button, on devices with a
+              // hover-capable pointer only
+              "@media (hover: hover)": {
+                "&:hover": { backgroundColor: theme.palette.primary.dark },
+              },
             },
             [`.${ImPhoneFormButtonsClassName} &`]: {
               display: "none",
             },
-          },
+          }),
         },
       },
       // form pages like samedis.care: button bar fixed at the bottom on
