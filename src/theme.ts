@@ -286,13 +286,16 @@ export const getTheme = (preferDark: boolean): ThemeOptions => {
         },
       },
       CcMenuItemMaterial: {
+        defaultProps: {
+          // body1 at 14px: no variant of the theme has that size
+          typographyProps: { sx: { fontSize: "0.875rem" } },
+        },
         styleOverrides: {
           root: {
             paddingTop: 10,
             paddingBottom: 10,
             color: palette.text.secondary,
             "& .MuiListItemIcon-root": { minWidth: 40, color: "inherit" },
-            "& .MuiListItemText-primary": { fontSize: "0.875rem" },
             "&.Mui-selected, &.Mui-selected:hover": {
               backgroundColor: palette.brand.accentSoft,
               color:
