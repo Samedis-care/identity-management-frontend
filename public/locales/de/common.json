@@ -10,7 +10,10 @@
     "open": "Öffnen",
     "export": {
       "excel": {
-        "label": "Excel"
+        "label": "Excel",
+        "working": "Excel-Export erstellen ...",
+        "ready": "Excel-Export gestartet",
+        "error": "Excel-Export fehlgeschlagen"
       }
     }
   },
