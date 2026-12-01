@@ -63,12 +63,17 @@ const MenuDefL1Apps: MyMenuItemDefinition[] = [
     cando: null,
     isBack: true,
     route: "/apps",
+    // not the entry of the app pages below it
+    end: true,
   },
   {
     icon: HomeIcon,
     title: "admin.general",
     cando: "apps.writer",
     route: "/apps/:app",
+    // highlighted on the app's general page only, not on an app page whose own
+    // entry is hidden (no permission) or that has none
+    end: true,
     component: React.lazy(() => import("./Apps/General")),
   },
   {
