@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import type { TFunction } from "i18next";
-import { ModelVisibilityEdit } from "components-care";
+import {
+  ModelDataTypeColorRendererCC,
+  ModelVisibilityEdit,
+} from "components-care";
 import { renderWithProviders } from "../../test/render";
 import { AppAdminModel } from "./AppAdminModel";
 
@@ -56,5 +59,29 @@ describe.each([
     expect(
       screen.getByRole("textbox", { name: "Timeout" }),
     ).toHaveAccessibleDescription(`app-admin:fields.${name}_unit Too short`);
+  });
+});
+
+describe("theme colors", () => {
+  // the fields' validators, by field name; the colour fields only
+  const colorValidators = Object.entries(model.fields).flatMap(
+    ([name, field]) =>
+      field.type instanceof ModelDataTypeColorRendererCC
+        ? [[name, "validate" in field ? field.validate : undefined] as const]
+        : [],
+  );
+
+  it("are all opaque-only: a typed alpha is refused", () => {
+    expect(colorValidators.length).toBe(8);
+    for (const [name, validate] of colorValidators) {
+      expect(validate, name).toBeTypeOf("function");
+      const check = validate as (value: string | null) => string | null;
+      expect(check("#1a2b3c")).toBeNull();
+      expect(check(null)).toBeNull();
+      expect(check("#1a2b3c80")).toBe(
+        "app-admin:validations.config.theme.opaque",
+      );
+      expect(check("#abc8")).toBe("app-admin:validations.config.theme.opaque");
+    }
   });
 });
