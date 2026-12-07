@@ -206,6 +206,9 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
           onEdit={openUnit}
           onAddNew={addUnit}
           enableDelete
+          // IMB's tree grants no cando for index.xlsx: its export fails with
+          // 403, even for the global admin
+          disableExport
           forceRefreshToken={current ?? "app"}
         />
       </DataGridLocalStoragePersist>

@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { Form, Route, Routes } from "components-care";
+import { BackendDataGrid, Form, Route, Routes } from "components-care";
 import { FrameworkHistory } from "components-care/dist/framework/History";
 import { renderWithProviders } from "../../../test/render";
 import OrgUnits from "./OrgUnits";
@@ -13,7 +13,7 @@ const NEW_UNIT_ID = "0000000000000000000000c1";
 // shows a stand-in, as does the edit tab for the unit's form, one with unsaved
 // changes that components-care's leave guard guards as the Form's pages do
 vi.mock("../../../components-care/GridWrapper", () => ({
-  default: () => <div>unit-children</div>,
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock("./OrgUnitForm", () => ({
   default: () => (
@@ -47,6 +47,7 @@ vi.mock("components-care", async (importOriginal) => {
   };
   return {
     ...(await importOriginal<typeof import("components-care")>()),
+    BackendDataGrid: vi.fn(() => <div>unit-children</div>),
     Form: vi.fn(UnsavedForm),
   };
 });
@@ -85,6 +86,32 @@ const openUnit = (below?: string) => {
     </Routes>,
   );
 };
+
+describe("the grid of organizational units", () => {
+  // IMB's tree has no xlsx export (samedis-care-issues#4051)
+  it("offers no export on the top level", async () => {
+    FrameworkHistory.push("/apps/app/ous");
+    renderWithProviders(
+      <Routes>
+        <Route path={"/apps/:app/ous/*"} element={<OrgUnits />} />
+      </Routes>,
+    );
+    expect(await screen.findByText("unit-children")).toBeInTheDocument();
+    expect(vi.mocked(BackendDataGrid).mock.lastCall![0]).toHaveProperty(
+      "disableExport",
+      true,
+    );
+  });
+
+  it("offers no export below an opened unit", async () => {
+    openUnit();
+    expect(await screen.findByText("unit-children")).toBeInTheDocument();
+    expect(vi.mocked(BackendDataGrid).mock.lastCall![0]).toHaveProperty(
+      "disableExport",
+      true,
+    );
+  });
+});
 
 describe("the tab bar of an opened organizational unit", () => {
   it("has a name", async () => {
