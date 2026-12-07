@@ -89,7 +89,12 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
   const { app } = useParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<UnitTab>("children");
+  // the tab picked on the bar, for the unit it was picked on: another unit
+  // opens on its own default tab, e.g. the parent left through a crumb or Back
+  const [pickedTab, setPickedTab] = useState<{
+    unit: string | null;
+    tab: UnitTab;
+  } | null>(null);
   const tabIdBase = useId();
   // the Form hands its leave guard only to its pages: the unit's page passes
   // it up, so that the tab bar can ask it
@@ -110,16 +115,6 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
     };
     return GuardedFormPage;
   }, [form]);
-  const handleTabChange = useCallback(
-    (_evt: React.SyntheticEvent, newValue: UnitTab) => {
-      // the bar switches a state, not the route, so the guard doesn't see that
-      // leaving the edit tab unmounts the Form: ask it like the form's Back
-      const guard = formGuard.current;
-      if (guard) void guard.confirmLeave(() => setTab(newValue));
-      else setTab(newValue);
-    },
-    [],
-  );
   const [pathPrefix, path] = useMemo(() => {
     const pathPrefix = pathname.substring(0, pathname.indexOf("/ous") + 4);
     const path = pathname
@@ -129,38 +124,60 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
     return [pathPrefix, path];
   }, [pathname]);
   const current = path.length === 0 ? null : path[path.length - 1];
+  const handleTabChange = useCallback(
+    (_evt: React.SyntheticEvent, newValue: UnitTab) => {
+      const pick = () => setPickedTab({ unit: current, tab: newValue });
+      // the bar switches a state, not the route, so the guard doesn't see that
+      // leaving the edit tab unmounts the Form: ask it like the form's Back
+      const guard = formGuard.current;
+      if (guard) void guard.confirmLeave(pick);
+      else pick();
+    },
+    [current],
+  );
+  // forget the pick once another unit opens, so that its unit starts on its
+  // default tab again when it is opened the next time
+  useEffect(() => {
+    setPickedTab((prev) => (prev && prev.unit !== current ? null : prev));
+  }, [current]);
   const parent =
     path.length === 0 ? null : path.length === 1 ? app : path[path.length - 2];
   const fetchModel = useOrganizationModel();
-  const { value: currentRecord, error: currentRecordError } =
-    useAsyncMemo(async () => {
-      if (current == null) return APP_ACTOR;
-      if (current === "new") return false;
-      const [record] = await fetchModel.getCached(current ?? app);
-      return record;
-    }, [current]);
-  const { value: parentRecord, error: parentRecordError } =
-    useAsyncMemo(async () => {
-      if (!parent) return false;
-      if (parent === app) return APP_ACTOR;
-      const [record] = await fetchModel.getCached(parent);
-      return record;
-    }, [parent, app]);
-  // switch to edit tab if record is leaf
-  useEffect(() => {
-    if (!currentRecord) return;
-    if (currentRecord.leaf) setTab("edit");
-  }, [currentRecord]);
-  // switch to children tab if no parent
-  useEffect(() => {
-    if (parentRecord !== false) return;
-    setTab("children");
-  }, [parentRecord]);
-  // switch to edit tab if new
-  useEffect(() => {
-    if (current !== "new") return;
-    setTab("edit");
-  }, [current]);
+  // each load says which unit it is for: right after a navigation it is still
+  // the last unit's for a render, which would show that unit's tab and form
+  const { value: currentLoad, error: currentRecordError } = useAsyncMemo(
+    async () => ({
+      unit: current,
+      record:
+        current == null
+          ? APP_ACTOR
+          : current === "new"
+            ? (false as const)
+            : (await fetchModel.getCached(current))[0],
+    }),
+    [current],
+  );
+  const currentRecord =
+    currentLoad && currentLoad.unit === current ? currentLoad.record : null;
+  const { value: parentLoad, error: parentRecordError } = useAsyncMemo(
+    async () => ({
+      unit: parent,
+      record: !parent
+        ? (false as const)
+        : parent === app
+          ? APP_ACTOR
+          : (await fetchModel.getCached(parent))[0],
+    }),
+    [parent, app],
+  );
+  const parentRecord =
+    parentLoad && parentLoad.unit === parent ? parentLoad.record : null;
+  // a new unit and a leaf open on their form, any other unit on its children
+  const defaultTab: UnitTab =
+    current === "new" || (currentRecord && currentRecord.leaf)
+      ? "edit"
+      : "children";
+  const tab = pickedTab?.unit === current ? pickedTab.tab : defaultTab;
   // generate path; the crumbs show "…" for a title that failed to load
   const { value: pathData } = useAsyncMemo(
     async () => {
@@ -279,6 +296,8 @@ export const useOrgUnitTree = (params: OrgUnitTreeParams) => {
                 renderConditionally
                 onSubmit={(data) => {
                   const id = data.id;
+                  // the saved unit stays on its form, a new one too
+                  setPickedTab({ unit: id, tab: "edit" });
                   navigate(
                     `${pathPrefix}/${path.map((part) => (part === "new" ? id : part)).join("/")}`,
                   );

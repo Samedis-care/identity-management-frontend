@@ -7,7 +7,22 @@ import { renderWithProviders } from "../../../test/render";
 import OrgUnits from "./OrgUnits";
 
 const UNIT_ID = "0000000000000000000000b1";
+const CHILD_ID = "0000000000000000000000b2";
+const LEAF_ID = "0000000000000000000000b3";
 const NEW_UNIT_ID = "0000000000000000000000c1";
+
+const unit = (id: string, title: string, leaf = false) => ({
+  id,
+  title,
+  leaf,
+  insertable_child_types: leaf ? [] : ["ou", "group"],
+});
+const UNITS: Record<string, ReturnType<typeof unit>> = {
+  [UNIT_ID]: unit(UNIT_ID, "Unit A"),
+  [CHILD_ID]: unit(CHILD_ID, "Unit B"),
+  [LEAF_ID]: unit(LEAF_ID, "Group C", true),
+  [NEW_UNIT_ID]: unit(NEW_UNIT_ID, "Unit D"),
+};
 
 // jsdom has no layout, so a real data grid shows nothing: the children tab
 // shows a stand-in, as does the edit tab for the unit's form, one with unsaved
@@ -65,21 +80,17 @@ vi.mock(
   }),
 );
 
+const unitPath = (...units: string[]) => `/apps/app/ous/${units.join("/")}`;
+
 /**
- * opens a unit below the app's root, one that has children
+ * opens a unit below the app's root, one that has children (Unit A)
  * @param below the path below the unit, e.g. "new" for a new child
  */
 const openUnit = (below?: string) => {
-  organizationModel.getCached.mockResolvedValue([
-    {
-      id: UNIT_ID,
-      title: "Unit A",
-      leaf: false,
-      insertable_child_types: ["ou", "group"],
-    },
-    {},
-  ]);
-  FrameworkHistory.push(`/apps/app/ous/${UNIT_ID}${below ? `/${below}` : ""}`);
+  organizationModel.getCached.mockImplementation((id: string) =>
+    Promise.resolve([UNITS[id], {}]),
+  );
+  FrameworkHistory.push(unitPath(UNIT_ID, ...(below ? [below] : [])));
   return renderWithProviders(
     <Routes>
       <Route path={"/apps/:app/ous/*"} element={<OrgUnits />} />
@@ -140,6 +151,39 @@ describe("the tab bar of an opened organizational unit", () => {
     expect(editTab).toHaveAttribute("aria-controls", panel.id);
     expect(childrenTab.getAttribute("aria-controls")).not.toBe(panel.id);
   });
+
+  it("opens a leaf on its form", async () => {
+    openUnit(LEAF_ID);
+    expect(await screen.findByRole("tabpanel")).toHaveTextContent("unit-form");
+    expect(screen.getByRole("tab", { name: "tab.edit" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  // samedis-care-issues#4052
+  it("doesn't keep the edit tab for the next unit opened", async () => {
+    const { user } = openUnit(CHILD_ID);
+    await user.click(await screen.findByRole("tab", { name: "tab.edit" }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("unit-form");
+
+    await user.click(screen.getByRole("link", { name: "Unit A" }));
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.yes",
+      }),
+    );
+    expect(await screen.findByText("unit-children")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "tab.children" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    // nor once the unit it was picked on is opened again
+    act(() => FrameworkHistory.push(unitPath(UNIT_ID, CHILD_ID)));
+    expect(await screen.findByText("Unit B")).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("unit-children");
+  });
 });
 
 describe("a new child unit", () => {
@@ -159,7 +203,42 @@ describe("a new child unit", () => {
       }),
     );
     expect(FrameworkHistory.location.pathname).toBe(
-      `/apps/app/ous/${UNIT_ID}/${NEW_UNIT_ID}`,
+      unitPath(UNIT_ID, NEW_UNIT_ID),
+    );
+    // its form stays open, it doesn't switch to its (no) children
+    expect(await screen.findByText("Unit D")).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("unit-form");
+  });
+
+  it("doesn't show the parent unit's form while it opens", async () => {
+    openUnit();
+    expect(await screen.findByText("unit-children")).toBeInTheDocument();
+
+    vi.mocked(Form).mockClear();
+    act(() => FrameworkHistory.push(unitPath(UNIT_ID, "new")));
+    expect(await screen.findByText("unit-form")).toBeInTheDocument();
+    for (const [props] of vi.mocked(Form).mock.calls)
+      expect(props.id).toBeNull();
+  });
+
+  // samedis-care-issues#4052
+  it("returns to the parent unit's children when left", async () => {
+    const { user } = openUnit("new");
+    expect(await screen.findByText("unit-form")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Unit A" }));
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "backend-components.form.back-on-dirty.yes",
+      }),
+    );
+    expect(FrameworkHistory.location.pathname).toBe(unitPath(UNIT_ID));
+    expect(await screen.findByRole("tabpanel")).toHaveTextContent(
+      "unit-children",
+    );
+    expect(screen.getByRole("tab", { name: "tab.children" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
   });
 });
@@ -183,9 +262,7 @@ describe("the form of a new child unit with unsaved changes", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
-    expect(FrameworkHistory.location.pathname).toBe(
-      `/apps/app/ous/${UNIT_ID}/new`,
-    );
+    expect(FrameworkHistory.location.pathname).toBe(unitPath(UNIT_ID, "new"));
     expect(screen.getByText("unit-form")).toBeInTheDocument();
   });
 });
